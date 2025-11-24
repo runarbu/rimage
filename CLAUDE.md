@@ -198,6 +198,11 @@ Examples:
 3. Update version in both `pyproject.toml` and `src/rimage/__init__.py`
 4. Commit changes
 
+**Commit message guidelines:**
+- Do NOT mention pylint scores in commit messages
+- Focus on what changed and why
+- Keep messages concise and descriptive
+
 ## Dependencies
 
 **Required:**

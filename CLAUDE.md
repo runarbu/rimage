@@ -88,13 +88,17 @@ ruff check src/ tests/
 
 1. **Dual Input Support**: The `Image` class accepts either `imageblob` (bytes) or `file` (path), supporting all three original implementations
 
-2. **Optional Dependencies**: `imagehash` is optional - `calculate_phash()` will raise a helpful error if not installed
+2. **Required Dependencies**: `imagehash` is now a required dependency (as of 0.2.0) for consistent hash calculation
 
 3. **EXIF Handling**: EXIF data is parsed once in `__init__` and stored in `self.exif` for efficient property access
 
 4. **Resource Management**: The `close()` method handles both `self.im` and `self.inimage` to properly clean up resources in all initialization scenarios
 
 5. **MD5 Calculation**: Only available when loaded from `imageblob` (not file path), since it requires the original bytes
+
+6. **Method Naming**: Simplified hash method names in v0.2.0:
+   - Preferred: `md5()`, `phash()`
+   - Deprecated: `calculate_md5()`, `calculate_phash()` (backward compatible, will be removed in 2.0.0)
 
 ### Backwards Compatibility
 
@@ -178,13 +182,14 @@ Version numbers are defined in two locations and both must be updated:
 
 Versioning follows semantic versioning (semver):
 - **Major (X.0.0)**: Breaking changes that affect API compatibility
-- **Minor (0.X.0)**: New features, backwards-compatible additions
+- **Minor (0.X.0)**: New features, backwards-compatible additions, deprecations
 - **Patch (0.0.X)**: Bug fixes, minor improvements, documentation updates
 
 Examples:
 - Adding a new method to `Image` class: increment minor version (0.1.0 → 0.2.0)
 - Fixing a bug in existing functionality: increment patch version (0.1.0 → 0.1.1)
-- Changing method signature or removing features: increment major version (0.1.0 → 1.0.0)
+- Deprecating a method (with backward compatibility): increment minor version (0.1.0 → 0.2.0)
+- Removing deprecated features: increment major version (1.9.0 → 2.0.0)
 - Documentation or test changes only: increment patch version (0.1.0 → 0.1.1)
 
 **Pre-commit checklist:**

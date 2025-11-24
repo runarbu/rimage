@@ -76,22 +76,22 @@ class TestImageMethods:
         assert height <= 300
         img.close()
 
-    def test_calculate_md5(self):
+    def test_md5(self):
         imageblob = create_test_image()
         img = Image(imageblob=imageblob)
-        md5 = img.calculate_md5()
+        md5 = img.md5()
         assert isinstance(md5, str)
         assert len(md5) == 32  # MD5 hash is 32 hex characters
         img.close()
 
-    def test_calculate_md5_from_file_returns_none(self, tmp_path):
+    def test_md5_from_file_returns_none(self, tmp_path):
         # Create a temporary image file
         test_file = tmp_path / "test.jpg"
         imageblob = create_test_image()
         test_file.write_bytes(imageblob)
 
         img = Image(file=str(test_file))
-        md5 = img.calculate_md5()
+        md5 = img.md5()
         assert md5 is None  # MD5 not available when loaded from file
         img.close()
 
@@ -168,7 +168,7 @@ class TestBackwardsCompatibility:
         thumbnail_bytes, width, height = img.thumbnail(width=800, height=600)
         img.verify()
         data = img.getdata()
-        md5 = img.calculate_md5()
+        md5 = img.md5()
         img.close()
 
         assert size == (100, 100)

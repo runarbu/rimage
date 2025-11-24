@@ -1,6 +1,7 @@
 import logging
 import io
 import hashlib
+import warnings
 from datetime import datetime
 from decimal import Decimal
 from typing import Any, Dict, Optional
@@ -139,7 +140,7 @@ class Image:
     def getdata(self):
         return self.im.getdata()
 
-    def calculate_md5(self) -> Optional[str]:
+    def md5(self) -> Optional[str]:
         """
         Calculate MD5 hash for the image.
 
@@ -150,7 +151,7 @@ class Image:
             return None
         return hashlib.md5(self.imageblob).hexdigest()
 
-    def calculate_phash(self) -> str:
+    def phash(self) -> str:
         """
         Calculate perceptual hash (phash) for the image using the existing PIL Image.
 
@@ -158,6 +159,40 @@ class Image:
             Perceptual hash as hex string
         """
         return str(imagehash.phash(self.im))
+
+    def calculate_md5(self) -> Optional[str]:
+        """
+        Calculate MD5 hash for the image.
+
+        .. deprecated:: 0.2.0
+            Use :meth:`md5` instead. This method will be removed in version 2.0.0.
+
+        Returns:
+            MD5 hash as hex string, or None if imageblob is not available
+        """
+        warnings.warn(
+            "calculate_md5() is deprecated, use md5() instead",
+            DeprecationWarning,
+            stacklevel=2
+        )
+        return self.md5()
+
+    def calculate_phash(self) -> str:
+        """
+        Calculate perceptual hash (phash) for the image using the existing PIL Image.
+
+        .. deprecated:: 0.2.0
+            Use :meth:`phash` instead. This method will be removed in version 2.0.0.
+
+        Returns:
+            Perceptual hash as hex string
+        """
+        warnings.warn(
+            "calculate_phash() is deprecated, use phash() instead",
+            DeprecationWarning,
+            stacklevel=2
+        )
+        return self.phash()
 
     def convert(self, mode=None):
         return self.im.convert(mode)

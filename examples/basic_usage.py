@@ -27,11 +27,11 @@ def example_from_bytes():
     print(f"Thumbnail size: {width}x{height}, {len(thumb_bytes)} bytes")
 
     # Calculate hashes
-    md5 = img.calculate_md5()
+    md5 = img.md5()
     print(f"MD5 hash: {md5}")
 
     try:
-        phash = img.calculate_phash()
+        phash = img.phash()
         print(f"Perceptual hash: {phash}")
     except ImportError:
         print("Perceptual hash not available (install with: pip install imagehash)")

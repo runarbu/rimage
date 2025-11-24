@@ -46,8 +46,8 @@ print(img.location)  # {'lat': 59.1234567, 'lng': 10.1234567, 'altitude': 123.0}
 thumbnail_bytes, width, height = img.thumbnail(width=800, height=600)
 
 # Calculate hashes
-md5_hash = img.calculate_md5()  # Requires imageblob
-phash = img.calculate_phash()  # Requires imagehash library
+md5_hash = img.md5()  # Requires imageblob
+phash = img.phash()
 
 # Other operations
 img.verify()  # Verify image integrity
@@ -90,11 +90,15 @@ Create an Image instance from bytes or file path. One of `imageblob` or `file` m
 - `close()`: Close image and release resources
 - `verify()`: Verify image integrity
 - `getdata()`: Get pixel data
-- `calculate_md5()`: Calculate MD5 hash (requires imageblob)
-- `calculate_phash()`: Calculate perceptual hash (requires imagehash library)
+- `md5()`: Calculate MD5 hash (requires imageblob)
+- `phash()`: Calculate perceptual hash
 - `convert(mode)`: Convert image to different mode (e.g., 'RGB')
 - `save(filename)`: Save image to file
 - `asbytes()`: Export image as JPEG bytes
+
+**Deprecated methods (use new names instead):**
+- `calculate_md5()` → Use `md5()` (deprecated in 0.2.0, will be removed in 2.0.0)
+- `calculate_phash()` → Use `phash()` (deprecated in 0.2.0, will be removed in 2.0.0)
 
 ### Helper Functions
 
@@ -120,8 +124,8 @@ The `skyroads` version is fully compatible. All features are preserved:
 ```python
 # All features supported
 img = Image(imageblob=blob)  # or Image(file=path)
-md5 = img.calculate_md5()
-phash = img.calculate_phash()
+md5 = img.md5()
+phash = img.phash()
 ```
 
 ### From road_conditions version

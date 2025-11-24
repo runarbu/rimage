@@ -18,7 +18,7 @@ class TestMD5Hashing:
             imageblob = f.read()
 
         img = Image(imageblob=imageblob)
-        md5 = img.calculate_md5()
+        md5 = img.md5()
 
         assert md5 is not None
         assert isinstance(md5, str)
@@ -30,7 +30,7 @@ class TestMD5Hashing:
     def test_md5_from_file_returns_none(self):
         """Test that MD5 returns None when loaded from file path"""
         img = Image(file=str(TEST_PHOTO))
-        md5 = img.calculate_md5()
+        md5 = img.md5()
 
         assert md5 is None, "MD5 should be None when image is loaded from file path"
 
@@ -43,15 +43,15 @@ class TestMD5Hashing:
 
         # Calculate MD5 multiple times
         img1 = Image(imageblob=imageblob)
-        md5_1 = img1.calculate_md5()
+        md5_1 = img1.md5()
         img1.close()
 
         img2 = Image(imageblob=imageblob)
-        md5_2 = img2.calculate_md5()
+        md5_2 = img2.md5()
         img2.close()
 
         img3 = Image(imageblob=imageblob)
-        md5_3 = img3.calculate_md5()
+        md5_3 = img3.md5()
         img3.close()
 
         assert md5_1 == md5_2 == md5_3
@@ -67,7 +67,7 @@ class TestPerceptualHashing:
             imageblob = f.read()
 
         img = Image(imageblob=imageblob)
-        phash = img.calculate_phash()
+        phash = img.phash()
 
         assert phash is not None
         assert isinstance(phash, str)
@@ -79,7 +79,7 @@ class TestPerceptualHashing:
     def test_phash_from_file(self):
         """Test phash calculation when loaded from file path"""
         img = Image(file=str(TEST_PHOTO))
-        phash = img.calculate_phash()
+        phash = img.phash()
 
         assert phash is not None
         assert isinstance(phash, str)
@@ -95,16 +95,16 @@ class TestPerceptualHashing:
 
         # Calculate phash multiple times
         img1 = Image(imageblob=imageblob)
-        phash_1 = img1.calculate_phash()
+        phash_1 = img1.phash()
         img1.close()
 
         img2 = Image(imageblob=imageblob)
-        phash_2 = img2.calculate_phash()
+        phash_2 = img2.phash()
         img2.close()
 
         # Load from file
         img3 = Image(file=str(TEST_PHOTO))
-        phash_3 = img3.calculate_phash()
+        phash_3 = img3.phash()
         img3.close()
 
         assert phash_1 == phash_2 == phash_3
@@ -177,7 +177,7 @@ class TestHashingEdgeCases:
             imageblob = f.read()
 
         img = Image(imageblob=imageblob)
-        phash = img.calculate_phash()
+        phash = img.phash()
 
         # Should work fine with imagehash installed
         assert phash == "f4b883c6338bc3cc"
@@ -191,15 +191,15 @@ class TestHashingEdgeCases:
 
         img = Image(imageblob=imageblob)
 
-        md5 = img.calculate_md5()
-        phash = img.calculate_phash()
+        md5 = img.md5()
+        phash = img.phash()
 
         assert md5 == "73ade368f7fd4a858decb05d065f8984"
         assert phash == "f4b883c6338bc3cc"
 
         # Calculate again to ensure consistency
-        md5_2 = img.calculate_md5()
-        phash_2 = img.calculate_phash()
+        md5_2 = img.md5()
+        phash_2 = img.phash()
 
         assert md5 == md5_2
         assert phash == phash_2
@@ -219,8 +219,8 @@ class TestRealWorldUsage:
         img1 = Image(imageblob=imageblob)
         img2 = Image(imageblob=imageblob)
 
-        md5_1 = img1.calculate_md5()
-        md5_2 = img2.calculate_md5()
+        md5_1 = img1.md5()
+        md5_2 = img2.md5()
 
         # Should detect as duplicates
         assert md5_1 == md5_2
@@ -234,7 +234,7 @@ class TestRealWorldUsage:
             imageblob = f.read()
 
         img = Image(imageblob=imageblob)
-        original_phash = img.calculate_phash()
+        original_phash = img.phash()
 
         # Create a thumbnail (slightly different version)
         thumb_bytes, _, _ = img.thumbnail(width=400, height=400)
@@ -242,7 +242,7 @@ class TestRealWorldUsage:
 
         # Calculate phash of thumbnail
         thumb_img = Image(imageblob=thumb_bytes)
-        thumb_phash = thumb_img.calculate_phash()
+        thumb_phash = thumb_img.phash()
         thumb_img.close()
 
         # Phashes should be different but similar

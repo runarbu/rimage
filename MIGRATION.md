@@ -63,8 +63,8 @@ from rimage import Image, get_location, get_datetime
 # This code works unchanged
 img = Image(imageblob=blob)
 location = img.location
-md5 = img.calculate_md5()
-phash = img.calculate_phash()
+md5 = img.md5()
+phash = img.phash()
 img.close()
 ```
 

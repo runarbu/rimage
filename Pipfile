@@ -1,0 +1,17 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+rimage = {editable = true, path = "."}
+Pillow = ">=9.0.0"
+imagehash = ">=4.0.0"
+
+[dev-packages]
+pytest = ">=7.0.0"
+pytest-cov = ">=4.0.0"
+pylint = ">=3.0.0"
+
+[requires]
+python_version = "3"

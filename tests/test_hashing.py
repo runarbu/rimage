@@ -27,14 +27,35 @@ class TestMD5Hashing:
 
         img.close()
 
-    def test_md5_from_file_returns_none(self):
-        """Test that MD5 returns None when loaded from file path"""
+    def test_md5_from_file(self):
+        """Test that MD5 works when loaded from file path"""
         img = Image(file=str(TEST_PHOTO))
         md5 = img.md5()
 
-        assert md5 is None, "MD5 should be None when image is loaded from file path"
+        assert md5 is not None, "MD5 should be available when image is loaded from file path"
+        assert isinstance(md5, str)
+        assert len(md5) == 32
+        assert md5 == "73ade368f7fd4a858decb05d065f8984"
 
         img.close()
+
+    def test_md5_consistency_file_vs_blob(self):
+        """Test that MD5 is same whether loaded from file or imageblob"""
+        # Load from imageblob
+        with open(TEST_PHOTO, 'rb') as f:
+            imageblob = f.read()
+        img_blob = Image(imageblob=imageblob)
+        md5_blob = img_blob.md5()
+        img_blob.close()
+
+        # Load from file path
+        img_file = Image(file=str(TEST_PHOTO))
+        md5_file = img_file.md5()
+        img_file.close()
+
+        # Should be identical
+        assert md5_blob == md5_file
+        assert md5_blob == "73ade368f7fd4a858decb05d065f8984"
 
     def test_md5_consistency(self):
         """Test that MD5 is consistent across multiple loads"""

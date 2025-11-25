@@ -46,7 +46,7 @@ print(img.location)  # {'lat': 59.1234567, 'lng': 10.1234567, 'altitude': 123.0}
 thumbnail_bytes, width, height = img.thumbnail(width=800, height=600)
 
 # Calculate hashes
-md5_hash = img.md5()  # Requires imageblob
+md5_hash = img.md5()  # Works with both imageblob and file
 phash = img.phash()
 
 # Other operations
@@ -90,7 +90,7 @@ Create an Image instance from bytes or file path. One of `imageblob` or `file` m
 - `close()`: Close image and release resources
 - `verify()`: Verify image integrity
 - `getdata()`: Get pixel data
-- `md5()`: Calculate MD5 hash (requires imageblob)
+- `md5()`: Calculate MD5 hash (works with both imageblob and file)
 - `phash()`: Calculate perceptual hash
 - `convert(mode)`: Convert image to different mode (e.g., 'RGB')
 - `save(filename)`: Save image to file

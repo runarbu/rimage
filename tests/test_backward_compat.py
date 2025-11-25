@@ -88,15 +88,17 @@ class TestBackwardCompatibility:
         assert old_result == new_result
         img.close()
 
-    def test_calculate_md5_from_file_returns_none(self):
-        """Test that calculate_md5() returns None when loaded from file"""
+    def test_calculate_md5_from_file(self):
+        """Test that calculate_md5() works when loaded from file"""
         img = Image(file=str(TEST_PHOTO))
 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             md5 = img.calculate_md5()
 
-        assert md5 is None
+        assert md5 is not None
+        assert isinstance(md5, str)
+        assert len(md5) == 32
         img.close()
 
     def test_old_skyroads_style_with_warnings_suppressed(self):

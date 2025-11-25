@@ -79,9 +79,27 @@ class Image:
             self.inimage = io.BytesIO(imageblob)
             self.im = PILImage.open(self.inimage)
         elif file:
-            self.im = PILImage.open(file)
-            self.imageblob = None
-            self.inimage = None
+            # Read bytes from file-like object for MD5 calculation
+            if hasattr(file, 'read'):
+                # Save current position if seekable
+                if hasattr(file, 'seek') and hasattr(file, 'tell'):
+                    pos = file.tell()
+                    file.seek(0)
+                    self.imageblob = file.read()
+                    file.seek(pos)
+                else:
+                    # Not seekable, read once
+                    self.imageblob = file.read()
+
+                # Create new BytesIO from stored bytes for PIL
+                self.inimage = io.BytesIO(self.imageblob)
+                self.im = PILImage.open(self.inimage)
+            else:
+                # If it's a path string, open and read it
+                with open(file, 'rb') as f:
+                    self.imageblob = f.read()
+                self.inimage = io.BytesIO(self.imageblob)
+                self.im = PILImage.open(self.inimage)
         else:
             raise ValueError("Set imageblob or file")
 
@@ -140,15 +158,16 @@ class Image:
     def getdata(self):
         return self.im.getdata()
 
-    def md5(self) -> Optional[str]:
+    def md5(self) -> str:
         """
         Calculate MD5 hash for the image.
 
+        Works with images loaded from both imageblob and file parameters.
+        The file content is read and stored during initialization.
+
         Returns:
-            MD5 hash as hex string, or None if imageblob is not available
+            MD5 hash as hex string
         """
-        if self.imageblob is None:
-            return None
         return hashlib.md5(self.imageblob).hexdigest()
 
     def phash(self) -> str:
@@ -160,7 +179,7 @@ class Image:
         """
         return str(imagehash.phash(self.im))
 
-    def calculate_md5(self) -> Optional[str]:
+    def calculate_md5(self) -> str:
         """
         Calculate MD5 hash for the image.
 
@@ -168,7 +187,7 @@ class Image:
             Use :meth:`md5` instead. This method will be removed in version 2.0.0.
 
         Returns:
-            MD5 hash as hex string, or None if imageblob is not available
+            MD5 hash as hex string
         """
         warnings.warn(
             "calculate_md5() is deprecated, use md5() instead",

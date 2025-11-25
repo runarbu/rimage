@@ -84,7 +84,7 @@ class TestImageMethods:
         assert len(md5) == 32  # MD5 hash is 32 hex characters
         img.close()
 
-    def test_md5_from_file_returns_none(self, tmp_path):
+    def test_md5_from_file(self, tmp_path):
         # Create a temporary image file
         test_file = tmp_path / "test.jpg"
         imageblob = create_test_image()
@@ -92,7 +92,9 @@ class TestImageMethods:
 
         img = Image(file=str(test_file))
         md5 = img.md5()
-        assert md5 is None  # MD5 not available when loaded from file
+        assert md5 is not None  # MD5 now available when loaded from file
+        assert isinstance(md5, str)
+        assert len(md5) == 32
         img.close()
 
     def test_asbytes(self):

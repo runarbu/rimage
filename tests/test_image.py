@@ -1,6 +1,6 @@
 import pytest
 import io
-from PIL import Image as PILImage
+from PIL import Image as PILImage, UnidentifiedImageError
 from rimage import Image, get_gps_info, get_location
 
 
@@ -31,6 +31,37 @@ class TestImageConstruction:
     def test_no_parameters_raises_error(self):
         with pytest.raises(ValueError, match="Set imageblob or file"):
             Image()
+
+    def test_formats_accepts_listed_format(self):
+        for fmt, mimetype in (('JPEG', 'image/jpeg'), ('PNG', 'image/png'), ('WEBP', 'image/webp')):
+            img = Image(create_test_image(format=fmt), formats=['JPEG', 'PNG', 'WEBP'])
+            assert img.format == fmt
+            assert img.mimetype == mimetype
+            img.close()
+
+    def test_multi_frame_jpeg_is_a_jpeg(self):
+        frame = PILImage.new('RGB', (100, 100), color='red')
+        buffer = io.BytesIO()
+        frame.save(buffer, format='MPO', save_all=True, append_images=[frame.copy()])
+        img = Image(buffer.getvalue(), formats=['JPEG'])
+        assert img.format == 'MPO'
+        assert img.mimetype == 'image/jpeg'
+        assert img.size == (100, 100)
+        img.close()
+
+    def test_formats_rejects_other_format(self):
+        for fmt in ('GIF', 'TIFF', 'BMP'):
+            with pytest.raises(UnidentifiedImageError):
+                Image(create_test_image(format=fmt), formats=['JPEG', 'PNG', 'WEBP'])
+
+    def test_formats_applies_to_file(self):
+        with pytest.raises(UnidentifiedImageError):
+            Image(file=io.BytesIO(create_test_image(format='GIF')), formats=['JPEG'])
+
+    def test_no_formats_accepts_any_format(self):
+        img = Image(create_test_image(format='GIF'))
+        assert img.format == 'GIF'
+        img.close()
 
 
 class TestImageProperties:

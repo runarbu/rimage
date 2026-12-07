@@ -72,12 +72,18 @@ def get_datetime(exif_data: Dict[str, Any]) -> Optional[datetime]:
 
 class Image:
 
-    def __init__(self, imageblob=None, file=None):
+    def __init__(self, imageblob=None, file=None, formats=None):
+        """
+        formats: the Pillow format names the image may be in, e.g.
+        ["JPEG", "PNG", "WEBP"]. Anything else raises
+        PIL.UnidentifiedImageError without its decoder being tried. None
+        accepts every format Pillow can open.
+        """
 
         if imageblob:
             self.imageblob = imageblob
             self.inimage = io.BytesIO(imageblob)
-            self.im = PILImage.open(self.inimage)
+            self.im = PILImage.open(self.inimage, formats=formats)
         elif file:
             # Read bytes from file-like object for MD5 calculation
             if hasattr(file, 'read'):
@@ -93,24 +99,41 @@ class Image:
 
                 # Create new BytesIO from stored bytes for PIL
                 self.inimage = io.BytesIO(self.imageblob)
-                self.im = PILImage.open(self.inimage)
+                self.im = PILImage.open(self.inimage, formats=formats)
             else:
                 # If it's a path string, open and read it
                 with open(file, 'rb') as f:
                     self.imageblob = f.read()
                 self.inimage = io.BytesIO(self.imageblob)
-                self.im = PILImage.open(self.inimage)
+                self.im = PILImage.open(self.inimage, formats=formats)
         else:
             raise ValueError("Set imageblob or file")
 
-        if self.im._getexif():
-            self.exif = dict((ExifTags.TAGS[k], v) for k, v in self.im._getexif().items() if k in ExifTags.TAGS)
+        # Only some formats (JPEG, PNG, WebP, ...) carry EXIF and have _getexif
+        getexif = getattr(self.im, "_getexif", None)
+        exif = getexif() if getexif else None
+        if exif:
+            self.exif = dict((ExifTags.TAGS[k], v) for k, v in exif.items() if k in ExifTags.TAGS)
         else:
             self.exif = None
 
     @property
     def size(self):
         return self.im.size
+
+    @property
+    def format(self):
+        """The Pillow name of the format the image was read as, e.g. "JPEG"."""
+        return self.im.format
+
+    @property
+    def mimetype(self):
+        """The MIME type of the format the image was read as, e.g. "image/jpeg"."""
+        # A JPEG with several frames (many phone cameras) is read as MPO, and
+        # is still a JPEG file to everything that serves or displays it
+        if self.im.format == "MPO":
+            return "image/jpeg"
+        return PILImage.MIME.get(self.im.format)
 
     @property
     def location(self):

@@ -77,11 +77,15 @@ if img.exif:
 
 ### Image Class
 
-#### `__init__(imageblob=None, file=None)`
+#### `__init__(imageblob=None, file=None, formats=None)`
 Create an Image instance from bytes or file path. One of `imageblob` or `file` must be provided.
+
+`formats` limits which formats are accepted, by Pillow format name: `Image(blob, formats=["JPEG", "PNG", "WEBP"])` raises `PIL.UnidentifiedImageError` for anything else, without trying its decoder. Use it for images from untrusted sources. The default accepts every format Pillow can open.
 
 #### Properties
 - `size`: Returns `(width, height)` tuple
+- `format`: Returns the Pillow format name the image was read as (e.g. `"JPEG"`)
+- `mimetype`: Returns the MIME type of that format (e.g. `"image/jpeg"`)
 - `location`: Returns dictionary with `lat`, `lng`, and optionally `altitude`
 - `orientation`: Returns EXIF orientation value (1-8) or None
 
